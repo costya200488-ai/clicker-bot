@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Melotonis Clicker</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: white;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Poppins', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 30px;
+            padding: 5px;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            box-shadow: 0 5px 15px rgba(243,156,18,0.3);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .score-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
+            border-radius: 40px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.2);
+            text-align: center;
+        }
+
+        .score {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #f1c40f, #e67e22);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .score-label {
+            font-size: 0.7rem;
+            opacity: 0.6;
+            letter-spacing: 2px;
+        }
+
+        .coin-wrapper {
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .coin {
+            width: 220px;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+            filter: drop-shadow(0 15px 25px rgba(0,0,0,0.3));
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .coin:active {
+            transform: scale(0.92);
+        }
+
+        .stats {
+            background: rgba(255,255,255,0.08);
+            border-radius: 25px;
+            padding: 15px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed rgba(255,255,255,0.1);
+        }
+
+        .stat-value {
+            font-weight: 700;
+            color: #f1c40f;
+        }
+
+        .upgrades-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            max-height: 450px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .upgrade-card {
+            background: linear-gradient(135deg, rgba(243,156,18,0.15), rgba(230,126,34,0.1));
+            border: 1px solid rgba(243,156,18,0.3);
+            border-radius: 20px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .upgrade-card:active {
+            transform: scale(0.97);
+        }
+
+        .upgrade-card.disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .upgrade-emoji {
+            font-size: 1.8rem;
+            display: block;
+            text-align: center;
+        }
+
+        .upgrade-name {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-align: center;
+            margin: 5px 0;
+        }
+
+        .upgrade-level {
+            font-size: 0.7rem;
+            text-align: center;
+            opacity: 0.7;
+        }
+
+        .upgrade-cost {
+            background: rgba(0,0,0,0.5);
+            text-align: center;
+            padding: 5px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            margin-top: 8px;
+        }
+
+        .leaderboard-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            margin-bottom: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .leaderboard-rank {
+            font-size: 1.3rem;
+            font-weight: 800;
+            width: 50px;
+            text-align: center;
+        }
+
+        .rank-1 { color: #ffd700; text-shadow: 0 0 5px gold; }
+        .rank-2 { color: #c0c0c0; }
+        .rank-3 { color: #cd7f32; }
+
+        .leaderboard-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .leaderboard-info {
+            flex: 1;
+        }
+
+        .leaderboard-name {
+            font-weight: 600;
+        }
+
+        .leaderboard-balance {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        .leaderboard-score {
+            font-weight: 700;
+            color: #f1c40f;
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, rgba(231,76,60,0.9), rgba(192,57,43,0.9));
+            border: none;
+            padding: 14px;
+            border-radius: 30px;
+            font-weight: 600;
+            color: white;
+            width: 100%;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+
+        .sync-status {
+            text-align: center;
+            font-size: 0.7rem;
+            opacity: 0.8;
+            margin-top: 15px;
+            color: #f1c40f;
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #f39c12;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="game">🎮 GAME</button>
+            <button class="tab-btn" data-tab="upgrades">⬆️ UPGRADES</button>
+            <button class="tab-btn" data-tab="leaderboard">🏆 TOP</button>
+        </div>
+
+        <div class="tab-content active" id="tab-game">
+            <div class="score-card">
+                <div class="score" id="balance">0</div>
+                <div class="score-label">COINS</div>
+            </div>
+
+            <div class="coin-wrapper">
+                <img src="https://cdn-icons-png.flaticon.com/512/534/534685.png" alt="Coin" class="coin" id="coin">
+            </div>
+
+            <div class="stats">
+                <div class="stat-row"><span>💪 Click Power</span><span class="stat-value" id="clickPower">1</span></div>
+                <div class="stat-row"><span>⚡ Passive Income</span><span class="stat-value" id="passiveIncome">0</span></div>
+                <div class="stat-row"><span>🍀 Crit Chance</span><span class="stat-value" id="critChance">0%</span></div>
+                <div class="stat-row"><span>💥 Crit Damage</span><span class="stat-value" id="critDamage">x1</span></div>
+                <div class="stat-row"><span>🔄 Click Multiplier</span><span class="stat-value" id="clickMulti">1x</span></div>
+                <div class="stat-row"><span>💰 Bonus per click</span><span class="stat-value" id="bonusClick">0</span></div>
+            </div>
+
+            <button class="reset-btn" id="resetBtn">🔄 RESET GAME</button>
+        </div>
+
+        <div class="tab-content" id="tab-upgrades">
+            <div class="score-card">
+                <div class="score" id="balanceUpgrade">0</div>
+                <div class="score-label">COINS</div>
+            </div>
+            <div class="upgrades-grid" id="upgradesList"></div>
+        </div>
+
+        <div class="tab-content" id="tab-leaderboard">
+            <div class="score-card">
+                <div class="score">🏆</div>
+                <div class="score-label">TOP 20</div>
+            </div>
+            <div class="leaderboard-list" id="leaderboardList">
+                <div style="text-align: center; padding: 40px;">✨ Loading...</div>
+            </div>
+        </div>
+
+        <div class="sync-status" id="syncStatus">💾 Cloud save • connected to server</div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.enableClosingConfirmation();
+
+        // ========== НАСТРОЙКИ ==========
+        // Явно указываем API на порту 5001 (локальный IP)
+        const API_BASE = 'http://192.168.0.11:5001';
+        // =================================
+
+        const userId = tg.initDataUnsafe?.user?.id || 'anonymous';
+        const userTag = tg.initDataUnsafe?.user?.username || null;
+        const userName = tg.initDataUnsafe?.user?.first_name || 'Player';
+        const saveKey = userTag ? `@${userTag}` : `user_${userId}`;
+
+        let balance = 0;
+        let clickPower = 1;
+        let passiveIncome = 0;
+        let critChance = 0;
+        let critDamage = 1;
+        let clickMultiplier = 1;
+        let bonusPerClick = 0;
+        let isLoading = true;
+
+        let upgrades = {
+            click_power: { level: 0, baseCost: 50, multiplier: 1.5, value: 1, name: "POWER", emoji: "💪", desc: "+1 click power" },
+            auto_clicker: { level: 0, baseCost: 100, multiplier: 1.5, value: 1, name: "AUTO", emoji: "🤖", desc: "+1 coin/sec" },
+            crit_chance: { level: 0, baseCost: 200, multiplier: 1.6, value: 2, name: "CRIT%", emoji: "🍀", desc: "+2% crit chance" },
+            crit_damage: { level: 0, baseCost: 500, multiplier: 1.7, value: 0.5, name: "CRIT DMG", emoji: "💥", desc: "+0.5x crit dmg" },
+            clicker_bot: { level: 0, baseCost: 1000, multiplier: 1.8, value: 1, name: "BOT", emoji: "⚡", desc: "+1 click power" },
+            click_multiplier: { level: 0, baseCost: 2000, multiplier: 1.9, value: 0.1, name: "MULTI", emoji: "🔄", desc: "+0.1x click multi" },
+            bonus_click: { level: 0, baseCost: 5000, multiplier: 2.0, value: 5, name: "BONUS", emoji: "💰", desc: "+5 bonus/click" },
+            golden_click: { level: 0, baseCost: 10000, multiplier: 2.1, value: 2, name: "GOLDEN", emoji: "✨", desc: "x2 click power" },
+            master_bot: { level: 0, baseCost: 20000, multiplier: 2.2, value: 5, name: "MASTER", emoji: "👑", desc: "+5 click power" },
+            ultimate: { level: 0, baseCost: 50000, multiplier: 2.5, value: 10, name: "ULTIMATE", emoji: "🔥", desc: "+10 all stats" }
+        };
+
+        let saveTimeout = null;
+
+        function updateStatsFromUpgrades() {
+            clickPower = 1 + upgrades.click_power.level + upgrades.clicker_bot.level + upgrades.master_bot.level;
+            passiveIncome = upgrades.auto_clicker.level;
+            critChance = upgrades.crit_chance.level * 2;
+            critDamage = 1 + (upgrades.crit_damage.level * 0.5);
+            clickMultiplier = 1 + (upgrades.click_multiplier.level * 0.1);
+            bonusPerClick = upgrades.bonus_click.level * 5;
+            if (upgrades.golden_click.level > 0) clickPower *= 2;
+            if (upgrades.ultimate.level > 0) { clickPower += 10; passiveIncome += 10; critChance += 20; critDamage += 5; }
+        }
+
+        function getUpgradeCost(upgrade) { return Math.floor(upgrade.baseCost * Math.pow(upgrade.multiplier, upgrade.level)); }
+        function escapeHtml(text) { return String(text).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+
+        async function loadFromServer() {
+            isLoading = true;
+            document.getElementById('syncStatus').innerHTML = '🔄 Loading from server...';
+            try {
+                const response = await fetch(`${API_BASE}/api/load`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId, userTag, userName, initData: tg.initDataUnsafe })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    balance = data.balance || 0;
+                    if (data.upgrades) {
+                        for (let key in upgrades) {
+                            if (data.upgrades[key]) upgrades[key].level = data.upgrades[key].level;
+                        }
+                    }
+                    updateStatsFromUpgrades();
+                    updateUI();
+                    document.getElementById('syncStatus').innerHTML = `✅ Saved as ${saveKey} • ${Math.floor(balance).toLocaleString()} coins`;
+                    setTimeout(() => { document.getElementById('syncStatus').innerHTML = '💾 Server save • progress saved on server'; }, 3000);
+                } else { throw new Error('Load failed'); }
+            } catch(e) {
+                console.error('Load error:', e);
+                document.getElementById('syncStatus').innerHTML = '⚠️ Server error • check connection';
+            }
+            isLoading = false;
+        }
+
+        async function saveToServer() {
+            if (isLoading) return;
+            try {
+                const upgradesData = {};
+                for (let key in upgrades) upgradesData[key] = { level: upgrades[key].level };
+                await fetch(`${API_BASE}/api/save`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId, userTag, userName, balance, upgrades: upgradesData })
+                });
+            } catch(e) { console.error('Save error:', e); }
+        }
+
+        async function loadLeaderboard() {
+            try {
+                const response = await fetch(`${API_BASE}/api/leaderboard`);
+                const data = await response.json();
+                const list = document.getElementById('leaderboardList');
+                if (!list) return;
+                if (data.success && data.players && data.players.length > 0) {
+                    list.innerHTML = '';
+                    data.players.forEach((player, idx) => {
+                        const rank = idx + 1;
+                        let rankClass = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : '';
+                        const item = document.createElement('div');
+                        item.className = 'leaderboard-item';
+                        item.innerHTML = `<div class="leaderboard-rank ${rankClass}">#${rank}</div><div class="leaderboard-avatar">🐹</div><div class="leaderboard-info"><div class="leaderboard-name">${escapeHtml(player.name)}</div><div class="leaderboard-balance">⚡ power: ${player.clickPower || 1}</div></div><div class="leaderboard-score">${(player.balance || 0).toLocaleString()} 🪙</div>`;
+                        list.appendChild(item);
+                    });
+                } else { list.innerHTML = '<div style="text-align: center; padding: 40px;">✨ No players yet. Be the first! ✨</div>'; }
+            } catch(e) { console.error('Leaderboard error:', e); }
+        }
+
+        function updateUI() {
+            const balanceDisp = Math.floor(balance).toLocaleString();
+            document.getElementById('balance').textContent = balanceDisp;
+            document.getElementById('balanceUpgrade').textContent = balanceDisp;
+            document.getElementById('clickPower').textContent = clickPower;
+            document.getElementById('passiveIncome').textContent = passiveIncome;
+            document.getElementById('critChance').textContent = critChance + '%';
+            document.getElementById('critDamage').textContent = 'x' + critDamage.toFixed(1);
+            document.getElementById('clickMulti').textContent = clickMultiplier.toFixed(1) + 'x';
+            document.getElementById('bonusClick').textContent = bonusPerClick;
+            const upgradesList = document.getElementById('upgradesList');
+            if (upgradesList) {
+                upgradesList.innerHTML = '';
+                for (let key in upgrades) {
+                    const u = upgrades[key];
+                    const cost = getUpgradeCost(u);
+                    const card = document.createElement('div');
+                    card.className = 'upgrade-card';
+                    if (balance < cost) card.classList.add('disabled');
+                    card.innerHTML = `<div class="upgrade-emoji">${u.emoji}</div><div class="upgrade-name">${u.name}</div><div class="upgrade-level">Lv.${u.level}</div><div class="upgrade-cost">${cost} 🪙</div>`;
+                    card.onclick = () => buyUpgrade(key);
+                    upgradesList.appendChild(card);
+                }
+            }
+            if (saveTimeout) clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => saveToServer(), 1000);
+        }
+
+        function buyUpgrade(key) {
+            if (isLoading) return;
+            const u = upgrades[key];
+            const cost = getUpgradeCost(u);
+            if (balance >= cost) {
+                balance -= cost;
+                u.level++;
+                updateStatsFromUpgrades();
+                updateUI();
+                tg.showPopup({ title: 'UPGRADE!', message: `${u.emoji} ${u.name} LV.${u.level}\n${u.desc}`, buttons: [{type: 'ok'}] });
+            } else { tg.showPopup({ title: 'NOT ENOUGH', message: `Need ${cost} coins`, buttons: [{type: 'ok'}] }); }
+        }
+
+        function click() {
+            if (isLoading) return;
+            let damage = clickPower * clickMultiplier + bonusPerClick;
+            const isCrit = Math.random() * 100 < critChance;
+            if (isCrit) damage = Math.floor(damage * critDamage);
+            balance += damage;
+            updateUI();
+            const coin = document.getElementById('coin');
+            coin.style.transform = 'scale(0.92)';
+            setTimeout(() => coin.style.transform = '', 100);
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+            if (isCrit) {
+                const critText = document.createElement('div');
+                critText.textContent = '⚡ CRIT!';
+                critText.style.position = 'fixed'; critText.style.top = '35%'; critText.style.left = '50%'; critText.style.transform = 'translate(-50%, -50%)';
+                critText.style.color = '#ff6600'; critText.style.fontSize = '2rem'; critText.style.fontWeight = 'bold'; critText.style.zIndex = '999';
+                document.body.appendChild(critText);
+                setTimeout(() => critText.remove(), 400);
+            }
+        }
+
+        function resetGame() {
+            tg.showPopup({ title: 'RESET GAME', message: 'Are you sure? All progress will be lost forever!', buttons: [{type: 'cancel', text: 'CANCEL'}, {type: 'destructive', text: 'RESET'}] }, async (buttonId) => {
+                if (buttonId === 'destructive') {
+                    balance = 0;
+                    for (let key in upgrades) upgrades[key].level = 0;
+                    updateStatsFromUpgrades();
+                    updateUI();
+                    await saveToServer();
+                    tg.showPopup({title: 'RESET', message: 'Game started over!', buttons: [{type: 'ok'}]});
+                }
+            });
+        }
+
+        setInterval(() => { if (passiveIncome > 0 && !isLoading) { balance += passiveIncome; updateUI(); } }, 1000);
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+                if (btn.dataset.tab === 'leaderboard') loadLeaderboard();
+            };
+        });
+
+        document.getElementById('coin').addEventListener('click', click);
+        document.getElementById('resetBtn').addEventListener('click', resetGame);
+        loadFromServer();
+        tg.ready();
+    </script>
+</body>
+</html>
