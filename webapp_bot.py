@@ -2,9 +2,8 @@ import telebot
 
 BOT_TOKEN = "8984957145:AAE9N0LZjAAALs_ObsOdQAdRpAq4aCXvkyI"
 
-# ЭТУ ССЫЛКУ ТЫ ПОЛУЧИШЬ ИЗ ТУННЕЛЯ (lt --port 8000)
-# Пример: GAME_URL = "https://soft-beers-tie.loca.lt"
-GAME_URL = "https://soft-beers-tie.loca.lt"
+# ЗАМЕНИТЕ НА IP ВАШЕГО СЕРВЕРА
+GAME_URL = "http://161.104.34.138:5001"
 
 bot = telebot.TeleBot(BOT_TOKEN)
 

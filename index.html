@@ -340,8 +340,8 @@
         tg.enableClosingConfirmation();
 
         // ========== НАСТРОЙКИ ==========
-        // Явно указываем API на порту 5001 (локальный IP)
-        const API_BASE = 'http://192.168.0.11:5001';
+        // Пустая строка = относительные запросы (игра и API на одном порту)
+        const API_BASE = '';
         // =================================
 
         const userId = tg.initDataUnsafe?.user?.id || 'anonymous';

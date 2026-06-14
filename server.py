@@ -15,6 +15,7 @@ if not os.path.exists(DATA_DIR):
 
 DB_PATH = os.path.join(DATA_DIR, "clicker.db")
 
+# Telegram для бэкапов
 BOT_TOKEN = "8984957145:AAE9N0LZjAAALs_ObsOdQAdRpAq4aCXvkyI"
 ADMIN_ID = 7301267100
 
