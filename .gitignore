@@ -3,3 +3,4 @@ user_data/
 *.pyc
 *.db
 backup_*.json
+.env

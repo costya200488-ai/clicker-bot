@@ -14,311 +14,596 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        @keyframes float {
-            0% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
-            100% { transform: translateY(0px); }
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
         body {
-            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            background: #0a0a1a;
             color: white;
             font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Poppins', sans-serif;
             min-height: 100vh;
-            padding: 20px;
+            padding: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .nebula {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.12;
+            animation: nebulaFloat 20s ease-in-out infinite alternate;
+        }
+        .nebula:nth-child(1) {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, #9b59b6, transparent 70%);
+            top: -100px;
+            left: -100px;
+        }
+        .nebula:nth-child(2) {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, #3498db, transparent 70%);
+            bottom: -150px;
+            right: -150px;
+            animation-delay: -5s;
+        }
+        .nebula:nth-child(3) {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, #e67e22, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: -10s;
+            opacity: 0.06;
+        }
+        @keyframes nebulaFloat {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, -30px) scale(1.1); }
         }
 
         .container {
-            max-width: 500px;
+            max-width: 480px;
             margin: 0 auto;
+            position: relative;
+            z-index: 1;
         }
 
         .tabs {
             display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            background: rgba(255,255,255,0.1);
+            gap: 4px;
+            margin-bottom: 12px;
+            background: rgba(255,255,255,0.06);
             border-radius: 30px;
-            padding: 5px;
-            backdrop-filter: blur(10px);
+            padding: 4px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.06);
+            flex-wrap: wrap;
         }
-
         .tab-btn {
             flex: 1;
-            padding: 12px;
+            min-width: 44px;
+            padding: 8px 6px;
             border: none;
             background: transparent;
-            color: white;
-            font-size: 0.9rem;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.6rem;
             font-weight: 600;
             border-radius: 25px;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
         }
-
-        .tab-btn.active {
+        .tab-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
             background: linear-gradient(135deg, #f39c12, #e67e22);
-            box-shadow: 0 5px 15px rgba(243,156,18,0.3);
+            border-radius: 25px;
+            opacity: 0;
+            transition: opacity 0.4s ease;
         }
+        .tab-btn.active {
+            color: white;
+            box-shadow: 0 4px 20px rgba(243,156,18,0.3);
+        }
+        .tab-btn.active::before { opacity: 1; }
+        .tab-btn span { position: relative; z-index: 1; }
 
         .tab-content {
             display: none;
+            animation: fadeSlide 0.4s ease;
         }
-
-        .tab-content.active {
-            display: block;
-            animation: fadeIn 0.3s ease;
+        .tab-content.active { display: block; }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .score-card {
-            background: linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
-            border-radius: 40px;
-            padding: 20px;
-            margin-bottom: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 30px;
+            padding: 16px;
+            margin-bottom: 12px;
             backdrop-filter: blur(20px);
-            border: 1px solid rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.08);
             text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .score-card::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 30px;
+            background: linear-gradient(135deg, rgba(243,156,18,0.2), transparent, rgba(243,156,18,0.2));
+            z-index: -1;
+            animation: borderGlow 3s ease-in-out infinite;
+        }
+        @keyframes borderGlow {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
         }
 
         .score {
-            font-size: 3.5rem;
+            font-size: 2.4rem;
             font-weight: 800;
-            background: linear-gradient(135deg, #f1c40f, #e67e22);
+            background: linear-gradient(135deg, #f1c40f, #f39c12, #e67e22);
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 40px rgba(243,156,18,0.15);
         }
-
         .score-label {
-            font-size: 0.7rem;
-            opacity: 0.6;
-            letter-spacing: 2px;
+            font-size: 0.55rem;
+            opacity: 0.5;
+            letter-spacing: 3px;
+            text-transform: uppercase;
         }
 
-        .coin-wrapper {
+        .crystal-wrapper {
             text-align: center;
-            margin: 15px 0;
+            margin: 8px 0;
+            position: relative;
         }
 
-        .coin {
-            width: 220px;
+        /* ===== ЗВЕЗДА (ВАРИАНТ 3) ===== */
+        .crystal {
+            width: 180px;
             cursor: pointer;
-            transition: transform 0.1s ease;
-            filter: drop-shadow(0 15px 25px rgba(0,0,0,0.3));
-            animation: float 3s ease-in-out infinite;
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+            filter: drop-shadow(0 15px 35px rgba(0,0,0,0.4)) drop-shadow(0 0 40px rgba(243,156,18,0.08));
+            animation: floatCrystal 5s ease-in-out infinite;
+            position: relative;
+            z-index: 2;
+            user-select: none;
+            -webkit-user-drag: none;
+            transform-origin: center center;
+        }
+        .crystal:hover { transform: scale(1.03); }
+        .crystal:active { transform: scale(0.88) rotate(-6deg); }
+
+        @keyframes floatCrystal {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-8px) rotate(2deg); }
+            75% { transform: translateY(-6px) rotate(-2deg); }
         }
 
-        .coin:active {
-            transform: scale(0.92);
+        .crystal-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            border: 2px solid rgba(243,156,18,0.1);
+            pointer-events: none;
+            animation: ringPulse 4s ease-in-out infinite;
+        }
+        @keyframes ringPulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.3; }
+            50% { transform: translate(-50%, -50%) scale(1.35); opacity: 0; }
+        }
+
+        .orbit-dot {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #ffd700;
+            box-shadow: 0 0 10px #ffd700;
+            pointer-events: none;
+            animation: orbit 8s linear infinite;
+        }
+        .orbit-dot:nth-child(3) { animation-duration: 6s; animation-delay: -2s; width: 4px; height: 4px; background: #f39c12; }
+        .orbit-dot:nth-child(4) { animation-duration: 10s; animation-delay: -4s; width: 8px; height: 8px; background: #e67e22; }
+        @keyframes orbit {
+            0% { transform: rotate(0deg) translateX(110px) rotate(0deg); }
+            100% { transform: rotate(360deg) translateX(110px) rotate(-360deg); }
+        }
+
+        .click-burst {
+            position: fixed;
+            pointer-events: none;
+            z-index: 100;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,215,0,0.6), rgba(243,156,18,0.3), transparent 70%);
+            animation: burst 0.7s ease forwards;
+        }
+        @keyframes burst {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(3.5); opacity: 0; }
+        }
+
+        .click-shockwave {
+            position: fixed;
+            pointer-events: none;
+            z-index: 99;
+            border-radius: 50%;
+            border: 2px solid rgba(255,215,0,0.3);
+            animation: shockwave 0.6s ease forwards;
+        }
+        @keyframes shockwave {
+            0% { transform: scale(0.3); opacity: 0.6; }
+            100% { transform: scale(5); opacity: 0; }
+        }
+
+        .sparkle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 101;
+            font-size: 1.2rem;
+            animation: sparkleFly 0.8s ease forwards;
+            text-shadow: 0 0 15px currentColor;
+        }
+        .sparkle.crit {
+            font-size: 2rem;
+            color: #ff6b00 !important;
+            text-shadow: 0 0 30px #ff6b00, 0 0 60px #ff6b00 !important;
+        }
+        @keyframes sparkleFly {
+            0% {
+                transform: translate(0, 0) scale(0.3) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--dx), var(--dy)) scale(1.3) rotate(var(--rot));
+                opacity: 0;
+            }
+        }
+
+        .star-dust {
+            position: fixed;
+            pointer-events: none;
+            z-index: 102;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #ffd700;
+            animation: dustFly 0.6s ease forwards;
+            box-shadow: 0 0 6px #ffd700;
+        }
+        @keyframes dustFly {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translate(var(--dx), var(--dy)) scale(0);
+                opacity: 0;
+            }
         }
 
         .stats {
-            background: rgba(255,255,255,0.08);
-            border-radius: 25px;
-            padding: 15px;
-            margin: 20px 0;
+            background: rgba(255,255,255,0.04);
+            border-radius: 20px;
+            padding: 10px 14px;
+            margin: 12px 0;
             backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.04);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px 12px;
         }
-
         .stat-row {
             display: flex;
             justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px dashed rgba(255,255,255,0.1);
+            padding: 4px 0;
+            border-bottom: 1px dashed rgba(255,255,255,0.04);
+            font-size: 0.7rem;
         }
-
-        .stat-value {
+        .stat-row .stat-value {
             font-weight: 700;
             color: #f1c40f;
+            text-shadow: 0 0 20px rgba(243,156,18,0.1);
         }
 
         .upgrades-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            max-height: 450px;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            max-height: 420px;
             overflow-y: auto;
-            padding-right: 5px;
+            padding-right: 4px;
         }
 
         .upgrade-card {
-            background: linear-gradient(135deg, rgba(243,156,18,0.15), rgba(230,126,34,0.1));
-            border: 1px solid rgba(243,156,18,0.3);
-            border-radius: 20px;
-            padding: 12px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 10px 6px;
             cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .upgrade-card:active {
-            transform: scale(0.97);
-        }
-
-        .upgrade-card.disabled {
-            opacity: 0.4;
-            pointer-events: none;
-        }
-
-        .upgrade-emoji {
-            font-size: 1.8rem;
-            display: block;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
             text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .upgrade-card:active { transform: scale(0.96); }
+        .upgrade-card.disabled { opacity: 0.35; pointer-events: none; }
+        .upgrade-card.locked { opacity: 0.25; pointer-events: none; }
+
+        .upgrade-card.building {
+            border-color: rgba(52, 152, 219, 0.25);
+            background: rgba(52, 152, 219, 0.06);
+        }
+        .upgrade-card.talent {
+            border-color: rgba(155, 89, 182, 0.25);
+            background: rgba(155, 89, 182, 0.06);
         }
 
-        .upgrade-name {
-            font-size: 0.75rem;
-            font-weight: 600;
-            text-align: center;
-            margin: 5px 0;
-        }
-
+        .upgrade-emoji { font-size: 1.6rem; display: block; }
+        .upgrade-name { font-size: 0.65rem; font-weight: 600; margin: 3px 0; }
         .upgrade-level {
-            font-size: 0.7rem;
-            text-align: center;
-            opacity: 0.7;
+            font-size: 0.55rem;
+            opacity: 0.6;
+            background: rgba(255,255,255,0.06);
+            padding: 1px 8px;
+            border-radius: 10px;
+            display: inline-block;
         }
-
         .upgrade-cost {
-            background: rgba(0,0,0,0.5);
-            text-align: center;
-            padding: 5px;
-            border-radius: 15px;
-            font-size: 0.7rem;
-            margin-top: 8px;
+            background: rgba(0,0,0,0.3);
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.6rem;
+            margin-top: 5px;
+            display: inline-block;
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+        .upgrade-card .shine {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.03), transparent);
+            transform: rotate(45deg) translateX(-100%);
+            animation: shine 4s ease-in-out infinite;
+        }
+        @keyframes shine {
+            0% { transform: rotate(45deg) translateX(-100%); }
+            50% { transform: rotate(45deg) translateX(100%); }
+            100% { transform: rotate(45deg) translateX(100%); }
         }
 
         .leaderboard-list {
-            max-height: 500px;
+            max-height: 420px;
             overflow-y: auto;
         }
-
         .leaderboard-item {
             display: flex;
             align-items: center;
-            gap: 15px;
-            padding: 12px;
-            background: rgba(255,255,255,0.05);
-            border-radius: 15px;
-            margin-bottom: 8px;
-            transition: all 0.2s ease;
+            gap: 10px;
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 14px;
+            margin-bottom: 4px;
+            border: 1px solid transparent;
+        }
+        .leaderboard-item:hover {
+            background: rgba(255,255,255,0.06);
+            border-color: rgba(255,255,255,0.04);
         }
 
         .leaderboard-rank {
-            font-size: 1.3rem;
+            font-size: 1.1rem;
             font-weight: 800;
-            width: 50px;
+            width: 36px;
             text-align: center;
         }
-
-        .rank-1 { color: #ffd700; text-shadow: 0 0 5px gold; }
+        .rank-1 { color: #ffd700; text-shadow: 0 0 20px rgba(255,215,0,0.3); }
         .rank-2 { color: #c0c0c0; }
         .rank-3 { color: #cd7f32; }
 
         .leaderboard-avatar {
-            width: 40px;
-            height: 40px;
+            width: 32px;
+            height: 32px;
             background: linear-gradient(135deg, #f39c12, #e67e22);
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.2rem;
+            font-size: 1rem;
+            box-shadow: 0 4px 15px rgba(243,156,18,0.15);
         }
-
-        .leaderboard-info {
-            flex: 1;
-        }
-
-        .leaderboard-name {
-            font-weight: 600;
-        }
-
-        .leaderboard-balance {
-            font-size: 0.8rem;
-            opacity: 0.7;
-        }
-
+        .leaderboard-info { flex: 1; }
+        .leaderboard-name { font-weight: 600; font-size: 0.8rem; }
+        .leaderboard-balance { font-size: 0.6rem; opacity: 0.6; }
         .leaderboard-score {
             font-weight: 700;
             color: #f1c40f;
+            font-size: 0.8rem;
         }
 
         .reset-btn {
-            background: linear-gradient(135deg, rgba(231,76,60,0.9), rgba(192,57,43,0.9));
+            background: linear-gradient(135deg, rgba(231,76,60,0.8), rgba(192,57,43,0.8));
             border: none;
-            padding: 14px;
-            border-radius: 30px;
+            padding: 12px;
+            border-radius: 25px;
             font-weight: 600;
             color: white;
             width: 100%;
-            margin-top: 15px;
+            margin-top: 10px;
             cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.05);
         }
+        .reset-btn:active { transform: scale(0.97); }
 
         .sync-status {
             text-align: center;
-            font-size: 0.7rem;
-            opacity: 0.8;
-            margin-top: 15px;
-            color: #f1c40f;
+            font-size: 0.5rem;
+            opacity: 0.3;
+            margin-top: 10px;
+            letter-spacing: 1px;
         }
 
-        ::-webkit-scrollbar {
-            width: 4px;
+        .upgrades-grid::-webkit-scrollbar,
+        .leaderboard-list::-webkit-scrollbar {
+            width: 3px;
         }
-
-        ::-webkit-scrollbar-track {
-            background: rgba(255,255,255,0.1);
+        .upgrades-grid::-webkit-scrollbar-track,
+        .leaderboard-list::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.03);
             border-radius: 10px;
         }
-
-        ::-webkit-scrollbar-thumb {
+        .upgrades-grid::-webkit-scrollbar-thumb,
+        .leaderboard-list::-webkit-scrollbar-thumb {
             background: #f39c12;
             border-radius: 10px;
+        }
+
+        @media (max-width: 400px) {
+            .score { font-size: 1.8rem; }
+            .crystal { width: 140px; }
+            .stats { grid-template-columns: 1fr; }
+            .upgrades-grid { grid-template-columns: 1fr 1fr; gap: 4px; }
+            .tab-btn { font-size: 0.5rem; padding: 6px 4px; }
+            .orbit-dot { display: none; }
+        }
+        @media (min-width: 600px) {
+            .score { font-size: 3rem; }
+            .crystal { width: 220px; }
         }
     </style>
 </head>
 <body>
+
+    <canvas id="bg-canvas"></canvas>
+    <div class="nebula"></div>
+    <div class="nebula"></div>
+    <div class="nebula"></div>
+
     <div class="container">
         <div class="tabs">
-            <button class="tab-btn active" data-tab="game">🎮 GAME</button>
-            <button class="tab-btn" data-tab="upgrades">⬆️ UPGRADES</button>
-            <button class="tab-btn" data-tab="leaderboard">🏆 TOP</button>
+            <button class="tab-btn active" data-tab="game"><span>🎮 GAME</span></button>
+            <button class="tab-btn" data-tab="upgrades"><span>⬆️ UP</span></button>
+            <button class="tab-btn" data-tab="buildings"><span>🏗️ BLD</span></button>
+            <button class="tab-btn" data-tab="talents"><span>🌟 TAL</span></button>
+            <button class="tab-btn" data-tab="leaderboard"><span>🏆 TOP</span></button>
         </div>
 
         <div class="tab-content active" id="tab-game">
             <div class="score-card">
                 <div class="score" id="balance">0</div>
-                <div class="score-label">COINS</div>
+                <div class="score-label">✨ STARDUST</div>
             </div>
-
-            <div class="coin-wrapper">
-                <img src="https://cdn-icons-png.flaticon.com/512/534/534685.png" alt="Coin" class="coin" id="coin">
+            <div class="crystal-wrapper">
+                <div class="crystal-ring"></div>
+                <div class="orbit-dot" style="top: 50%; left: 50%; margin: -3px;"></div>
+                <div class="orbit-dot" style="top: 50%; left: 50%; margin: -2px;"></div>
+                <div class="orbit-dot" style="top: 50%; left: 50%; margin: -4px;"></div>
+                <!-- ===== ЗВЕЗДА ВАРИАНТ 3 ===== -->
+                <svg class="crystal" viewBox="0 0 200 200" id="crystalBtn">
+                    <defs>
+                        <linearGradient id="starGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fff4a3"/>
+                            <stop offset="30%" stop-color="#f1c40f"/>
+                            <stop offset="65%" stop-color="#e67e22"/>
+                            <stop offset="100%" stop-color="#d35400"/>
+                        </linearGradient>
+                        <filter id="starShadow3">
+                            <feDropShadow dx="0" dy="6" stdDeviation="12" flood-color="rgba(243,156,18,0.35)"/>
+                        </filter>
+                    </defs>
+                    <circle cx="100" cy="100" r="90" fill="url(#starGrad3)" opacity="0.08"/>
+                    <path d="
+                        M100 10
+                        L108 60
+                        L170 48
+                        L138 92
+                        L188 128
+                        L135 122
+                        L148 190
+                        L100 148
+                        L52 190
+                        L65 122
+                        L12 128
+                        L62 92
+                        L30 48
+                        L92 60
+                        L100 10Z
+                    " fill="url(#starGrad3)" filter="url(#starShadow3)" stroke="#e67e22" stroke-width="1.5"/>
+                    <path d="M100 25 L106 62 L155 55 L132 88 L168 118 L132 118 L140 168 L100 142 L60 168 L68 118 L32 118 L68 88 L45 55 L94 62 L100 25Z" fill="rgba(255,255,255,0.12)"/>
+                    <path d="M100 10 L100 148" stroke="rgba(255,215,0,0.15)" stroke-width="0.5"/>
+                    <path d="M170 48 L62 92" stroke="rgba(255,215,0,0.12)" stroke-width="0.5"/>
+                    <path d="M30 48 L138 92" stroke="rgba(255,215,0,0.12)" stroke-width="0.5"/>
+                    <ellipse cx="75" cy="60" rx="18" ry="7" fill="white" opacity="0.2" transform="rotate(-20, 75, 60)"/>
+                    <ellipse cx="158" cy="100" rx="10" ry="5" fill="white" opacity="0.12" transform="rotate(15, 158, 100)"/>
+                    <circle cx="72" cy="112" r="2" fill="#ffd700" opacity="0.35"/>
+                    <circle cx="128" cy="82" r="1.8" fill="#ffd700" opacity="0.3"/>
+                </svg>
             </div>
 
             <div class="stats">
-                <div class="stat-row"><span>💪 Click Power</span><span class="stat-value" id="clickPower">1</span></div>
-                <div class="stat-row"><span>⚡ Passive Income</span><span class="stat-value" id="passiveIncome">0</span></div>
+                <div class="stat-row"><span>💫 Click Power</span><span class="stat-value" id="clickPower">1</span></div>
+                <div class="stat-row"><span>⚡ Income/sec</span><span class="stat-value" id="passiveIncome">0</span></div>
                 <div class="stat-row"><span>🍀 Crit Chance</span><span class="stat-value" id="critChance">0%</span></div>
                 <div class="stat-row"><span>💥 Crit Damage</span><span class="stat-value" id="critDamage">x1</span></div>
                 <div class="stat-row"><span>🔄 Click Multiplier</span><span class="stat-value" id="clickMulti">1x</span></div>
-                <div class="stat-row"><span>💰 Bonus per click</span><span class="stat-value" id="bonusClick">0</span></div>
+                <div class="stat-row"><span>💰 Bonus/click</span><span class="stat-value" id="bonusClick">0</span></div>
             </div>
-
             <button class="reset-btn" id="resetBtn">🔄 RESET GAME</button>
         </div>
 
         <div class="tab-content" id="tab-upgrades">
             <div class="score-card">
                 <div class="score" id="balanceUpgrade">0</div>
-                <div class="score-label">COINS</div>
+                <div class="score-label">✨ STARDUST</div>
             </div>
             <div class="upgrades-grid" id="upgradesList"></div>
+        </div>
+
+        <div class="tab-content" id="tab-buildings">
+            <div class="score-card">
+                <div class="score" id="balanceBuilding">0</div>
+                <div class="score-label">✨ STARDUST</div>
+            </div>
+            <div class="upgrades-grid" id="buildingsList"></div>
+        </div>
+
+        <div class="tab-content" id="tab-talents">
+            <div class="score-card">
+                <div class="score" id="balanceTalent">0</div>
+                <div class="score-label">✨ STARDUST</div>
+            </div>
+            <div class="upgrades-grid" id="talentsList"></div>
         </div>
 
         <div class="tab-content" id="tab-leaderboard">
@@ -327,11 +612,11 @@
                 <div class="score-label">TOP 20</div>
             </div>
             <div class="leaderboard-list" id="leaderboardList">
-                <div style="text-align: center; padding: 40px;">✨ Loading...</div>
+                <div style="text-align:center;padding:40px;opacity:0.4;">✨ Loading...</div>
             </div>
         </div>
 
-        <div class="sync-status" id="syncStatus">💾 Cloud save • connected to server</div>
+        <div class="sync-status" id="syncStatus">💾 Cloud save • connected</div>
     </div>
 
     <script>
@@ -339,16 +624,61 @@
         tg.expand();
         tg.enableClosingConfirmation();
 
-        // ========== НАСТРОЙКИ ==========
-        // Пустая строка = относительные запросы (игра и API на одном порту)
         const API_BASE = '';
-        // =================================
-
         const userId = tg.initDataUnsafe?.user?.id || 'anonymous';
         const userTag = tg.initDataUnsafe?.user?.username || null;
         const userName = tg.initDataUnsafe?.user?.first_name || 'Player';
         const saveKey = userTag ? `@${userTag}` : `user_${userId}`;
 
+        // ===== CANVAS =====
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Star {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.radius = Math.random() * 1.8 + 0.5;
+                this.speed = Math.random() * 0.5 + 0.1;
+                this.opacity = Math.random() * 0.5 + 0.1;
+                this.phase = Math.random() * Math.PI * 2;
+            }
+            draw() {
+                const opacity = this.opacity * (0.8 + 0.2 * Math.sin(this.phase + performance.now() / 1000 * this.speed));
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255,255,255,${opacity})`;
+                ctx.fill();
+                if (this.radius > 1.2) {
+                    const grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.radius * 4);
+                    grad.addColorStop(0, `rgba(255,255,255,${opacity * 0.3})`);
+                    grad.addColorStop(1, 'rgba(255,255,255,0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius * 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        for (let i = 0; i < 120; i++) stars.push(new Star());
+
+        function animateStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            stars.forEach(s => s.draw());
+            requestAnimationFrame(animateStars);
+        }
+        animateStars();
+
+        // ===== ДАННЫЕ =====
         let balance = 0;
         let clickPower = 1;
         let passiveIncome = 0;
@@ -359,37 +689,173 @@
         let isLoading = true;
 
         let upgrades = {
-            click_power: { level: 0, baseCost: 50, multiplier: 1.5, value: 1, name: "POWER", emoji: "💪", desc: "+1 click power" },
-            auto_clicker: { level: 0, baseCost: 100, multiplier: 1.5, value: 1, name: "AUTO", emoji: "🤖", desc: "+1 coin/sec" },
-            crit_chance: { level: 0, baseCost: 200, multiplier: 1.6, value: 2, name: "CRIT%", emoji: "🍀", desc: "+2% crit chance" },
-            crit_damage: { level: 0, baseCost: 500, multiplier: 1.7, value: 0.5, name: "CRIT DMG", emoji: "💥", desc: "+0.5x crit dmg" },
-            clicker_bot: { level: 0, baseCost: 1000, multiplier: 1.8, value: 1, name: "BOT", emoji: "⚡", desc: "+1 click power" },
-            click_multiplier: { level: 0, baseCost: 2000, multiplier: 1.9, value: 0.1, name: "MULTI", emoji: "🔄", desc: "+0.1x click multi" },
-            bonus_click: { level: 0, baseCost: 5000, multiplier: 2.0, value: 5, name: "BONUS", emoji: "💰", desc: "+5 bonus/click" },
-            golden_click: { level: 0, baseCost: 10000, multiplier: 2.1, value: 2, name: "GOLDEN", emoji: "✨", desc: "x2 click power" },
-            master_bot: { level: 0, baseCost: 20000, multiplier: 2.2, value: 5, name: "MASTER", emoji: "👑", desc: "+5 click power" },
-            ultimate: { level: 0, baseCost: 50000, multiplier: 2.5, value: 10, name: "ULTIMATE", emoji: "🔥", desc: "+10 all stats" }
+            click_power: { level: 0, baseCost: 10, multiplier: 1.5, value: 1, name: "POWER", emoji: "💪" },
+            auto_clicker: { level: 0, baseCost: 50, multiplier: 1.5, value: 1, name: "AUTO", emoji: "🤖" },
+            crit_chance: { level: 0, baseCost: 100, multiplier: 1.6, value: 2, name: "CRIT%", emoji: "🍀" },
+            crit_damage: { level: 0, baseCost: 500, multiplier: 1.7, value: 0.5, name: "CRIT DMG", emoji: "💥" },
+            clicker_bot: { level: 0, baseCost: 1000, multiplier: 1.8, value: 1, name: "BOT", emoji: "⚡" },
+            click_multiplier: { level: 0, baseCost: 2000, multiplier: 1.9, value: 0.1, name: "MULTI", emoji: "🔄" },
+            bonus_click: { level: 0, baseCost: 5000, multiplier: 2.0, value: 5, name: "BONUS", emoji: "💰" },
+            golden_click: { level: 0, baseCost: 10000, multiplier: 2.1, value: 2, name: "GOLDEN", emoji: "✨" },
+            master_bot: { level: 0, baseCost: 20000, multiplier: 2.2, value: 5, name: "MASTER", emoji: "👑" },
+            ultimate: { level: 0, baseCost: 50000, multiplier: 2.5, value: 10, name: "ULTIMATE", emoji: "🔥" }
+        };
+
+        let buildings = {
+            house: { level: 0, baseCost: 10, multiplier: 1.15, income: 0.001, name: "HOUSE", emoji: "🏠" },
+            office: { level: 0, baseCost: 100, multiplier: 1.15, income: 0.01, name: "OFFICE", emoji: "🏢" },
+            factory: { level: 0, baseCost: 1000, multiplier: 1.15, income: 0.1, name: "FACTORY", emoji: "🏭" },
+            rocket: { level: 0, baseCost: 10000, multiplier: 1.15, income: 1, name: "ROCKET", emoji: "🚀" },
+            colony: { level: 0, baseCost: 100000, multiplier: 1.15, income: 10, name: "COLONY", emoji: "🌍" },
+            galaxy: { level: 0, baseCost: 1000000, multiplier: 1.15, income: 100, name: "GALAXY", emoji: "🌌" }
+        };
+
+        let talents = {
+            brain_storm: { level: 0, baseCost: 5000, multiplier: 1.8, value: 0.05, name: "BRAIN STORM", emoji: "🧠", requirement: 'click_power', reqLevel: 10 },
+            energy_flow: { level: 0, baseCost: 10000, multiplier: 1.9, value: 0.01, name: "ENERGY FLOW", emoji: "⚡", requirement: 'auto_clicker', reqLevel: 5 },
+            iron_will: { level: 0, baseCost: 15000, multiplier: 2.0, value: 0.5, name: "IRON WILL", emoji: "🛡️", requirement: 'crit_damage', reqLevel: 5 },
+            star_hour: { level: 0, baseCost: 30000, multiplier: 2.2, value: 2, name: "STAR HOUR", emoji: "🌟", requirement: 'ultimate', reqLevel: 10 },
+            infinity: { level: 0, baseCost: 50000, multiplier: 2.5, value: 10, name: "INFINITY", emoji: "🔥", requirement: 'master_bot', reqLevel: 15 }
         };
 
         let saveTimeout = null;
 
+        // ===== ФОРМАТИРОВАНИЕ =====
+        function formatNumber(num) {
+            if (num < 0.000001) return num.toExponential(2);
+            if (num < 1) return num.toFixed(6);
+            if (num < 1000) return num.toFixed(2);
+            if (num < 1000000) return (num / 1000).toFixed(2) + 'K';
+            if (num < 1000000000) return (num / 1000000).toFixed(2) + 'M';
+            if (num < 1000000000000) return (num / 1000000000).toFixed(2) + 'B';
+            if (num < 1000000000000000) return (num / 1000000000000).toFixed(2) + 'T';
+            return num.toExponential(2);
+        }
+
+        // ===== ФУНКЦИИ =====
         function updateStatsFromUpgrades() {
             clickPower = 1 + upgrades.click_power.level + upgrades.clicker_bot.level + upgrades.master_bot.level;
             passiveIncome = upgrades.auto_clicker.level;
+            for (let key in buildings) passiveIncome += buildings[key].level * buildings[key].income;
             critChance = upgrades.crit_chance.level * 2;
             critDamage = 1 + (upgrades.crit_damage.level * 0.5);
             clickMultiplier = 1 + (upgrades.click_multiplier.level * 0.1);
             bonusPerClick = upgrades.bonus_click.level * 5;
             if (upgrades.golden_click.level > 0) clickPower *= 2;
-            if (upgrades.ultimate.level > 0) { clickPower += 10; passiveIncome += 10; critChance += 20; critDamage += 5; }
+            if (upgrades.ultimate.level > 0) {
+                clickPower += 10;
+                passiveIncome += 10;
+                critChance += 20;
+                critDamage += 5;
+            }
+            if (talents.brain_storm.level > 0) clickPower *= (1 + talents.brain_storm.level * talents.brain_storm.value);
+            if (talents.energy_flow.level > 0) passiveIncome += talents.energy_flow.level * talents.energy_flow.value;
+            if (talents.iron_will.level > 0) critDamage += talents.iron_will.level * talents.iron_will.value;
+            if (talents.infinity.level > 0) {
+                clickPower += talents.infinity.level * talents.infinity.value;
+                passiveIncome += talents.infinity.level * talents.infinity.value;
+                critChance += talents.infinity.level * talents.infinity.value * 2;
+                critDamage += talents.infinity.level * talents.infinity.value * 0.5;
+            }
         }
 
-        function getUpgradeCost(upgrade) { return Math.floor(upgrade.baseCost * Math.pow(upgrade.multiplier, upgrade.level)); }
-        function escapeHtml(text) { return String(text).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+        function getCost(item) { return Math.floor(item.baseCost * Math.pow(item.multiplier, item.level)); }
 
+        function renderUpgrades(listId, items, type) {
+            const container = document.getElementById(listId);
+            if (!container) return;
+            container.innerHTML = '';
+            for (let key in items) {
+                const item = items[key];
+                const cost = getCost(item);
+                const isBuilding = type === 'building';
+                const isTalent = type === 'talent';
+                const available = isTalent ? isTalentAvailable(key) : true;
+
+                const card = document.createElement('div');
+                card.className = 'upgrade-card';
+                if (isBuilding) card.classList.add('building');
+                if (isTalent) card.classList.add('talent');
+                if (balance < cost || !available) card.classList.add('disabled');
+                if (isTalent && !available) card.classList.add('locked');
+
+                let extra = '';
+                if (isBuilding) extra = `+${formatNumber(item.income)}/sec`;
+                if (isTalent && !available) extra = `🔒 ${item.requirement} Lv.${item.reqLevel}`;
+
+                card.innerHTML = `
+                    <div class="upgrade-emoji">${item.emoji}</div>
+                    <div class="upgrade-name">${item.name}</div>
+                    <div class="upgrade-level">Lv.${item.level}</div>
+                    ${extra ? `<div style="font-size:0.55rem;opacity:0.6;">${extra}</div>` : ''}
+                    <div class="upgrade-cost">${formatNumber(cost)} ✨</div>
+                    <div class="shine"></div>
+                `;
+                card.onclick = () => {
+                    if (isBuilding) buyBuilding(key);
+                    else if (isTalent) buyTalent(key);
+                    else buyUpgrade(key);
+                };
+                container.appendChild(card);
+            }
+        }
+
+        function buyUpgrade(key) {
+            if (isLoading) return;
+            const u = upgrades[key];
+            const cost = getCost(u);
+            if (balance >= cost) {
+                balance -= cost;
+                u.level++;
+                updateStatsFromUpgrades();
+                updateUI();
+            } else {
+                tg.showPopup({ title: 'NOT ENOUGH', message: `Need ${formatNumber(cost)} ✨`, buttons: [{type: 'ok'}] });
+            }
+        }
+
+        function buyBuilding(key) {
+            if (isLoading) return;
+            const b = buildings[key];
+            const cost = getCost(b);
+            if (balance >= cost) {
+                balance -= cost;
+                b.level++;
+                updateStatsFromUpgrades();
+                updateUI();
+            } else {
+                tg.showPopup({ title: 'NOT ENOUGH', message: `Need ${formatNumber(cost)} ✨`, buttons: [{type: 'ok'}] });
+            }
+        }
+
+        function isTalentAvailable(key) {
+            const t = talents[key];
+            if (!t || !t.requirement) return true;
+            const req = upgrades[t.requirement];
+            return req && req.level >= t.reqLevel;
+        }
+
+        function buyTalent(key) {
+            if (isLoading) return;
+            const t = talents[key];
+            if (!isTalentAvailable(key)) {
+                tg.showPopup({ title: 'LOCKED', message: `Need ${t.requirement} Lv.${t.reqLevel}`, buttons: [{type: 'ok'}] });
+                return;
+            }
+            const cost = getCost(t);
+            if (balance >= cost) {
+                balance -= cost;
+                t.level++;
+                updateStatsFromUpgrades();
+                updateUI();
+            } else {
+                tg.showPopup({ title: 'NOT ENOUGH', message: `Need ${formatNumber(cost)} ✨`, buttons: [{type: 'ok'}] });
+            }
+        }
+
+        // ===== API =====
         async function loadFromServer() {
             isLoading = true;
-            document.getElementById('syncStatus').innerHTML = '🔄 Loading from server...';
             try {
                 const response = await fetch(`${API_BASE}/api/load`, {
                     method: 'POST',
@@ -399,32 +865,26 @@
                 const data = await response.json();
                 if (data.success) {
                     balance = data.balance || 0;
-                    if (data.upgrades) {
-                        for (let key in upgrades) {
-                            if (data.upgrades[key]) upgrades[key].level = data.upgrades[key].level;
-                        }
-                    }
+                    for (let key in upgrades) if (data.upgrades?.[key]) upgrades[key].level = data.upgrades[key].level;
+                    for (let key in buildings) if (data.buildings?.[key]) buildings[key].level = data.buildings[key].level;
+                    for (let key in talents) if (data.talents?.[key]) talents[key].level = data.talents[key].level;
                     updateStatsFromUpgrades();
                     updateUI();
-                    document.getElementById('syncStatus').innerHTML = `✅ Saved as ${saveKey} • ${Math.floor(balance).toLocaleString()} coins`;
-                    setTimeout(() => { document.getElementById('syncStatus').innerHTML = '💾 Server save • progress saved on server'; }, 3000);
-                } else { throw new Error('Load failed'); }
-            } catch(e) {
-                console.error('Load error:', e);
-                document.getElementById('syncStatus').innerHTML = '⚠️ Server error • check connection';
-            }
+                }
+            } catch(e) { console.error('Load error:', e); }
             isLoading = false;
         }
 
         async function saveToServer() {
             if (isLoading) return;
             try {
-                const upgradesData = {};
-                for (let key in upgrades) upgradesData[key] = { level: upgrades[key].level };
+                const upgradesData = {}; for (let key in upgrades) upgradesData[key] = { level: upgrades[key].level };
+                const buildingsData = {}; for (let key in buildings) buildingsData[key] = { level: buildings[key].level };
+                const talentsData = {}; for (let key in talents) talentsData[key] = { level: talents[key].level };
                 await fetch(`${API_BASE}/api/save`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ userId, userTag, userName, balance, upgrades: upgradesData })
+                    body: JSON.stringify({ userId, userTag, userName, balance, upgrades: upgradesData, buildings: buildingsData, talents: talentsData })
                 });
             } catch(e) { console.error('Save error:', e); }
         }
@@ -435,96 +895,151 @@
                 const data = await response.json();
                 const list = document.getElementById('leaderboardList');
                 if (!list) return;
-                if (data.success && data.players && data.players.length > 0) {
+                if (data.success && data.players?.length > 0) {
                     list.innerHTML = '';
-                    data.players.forEach((player, idx) => {
-                        const rank = idx + 1;
-                        let rankClass = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : '';
+                    data.players.forEach((p, i) => {
+                        const rank = i + 1;
+                        const rc = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : '';
                         const item = document.createElement('div');
                         item.className = 'leaderboard-item';
-                        item.innerHTML = `<div class="leaderboard-rank ${rankClass}">#${rank}</div><div class="leaderboard-avatar">🐹</div><div class="leaderboard-info"><div class="leaderboard-name">${escapeHtml(player.name)}</div><div class="leaderboard-balance">⚡ power: ${player.clickPower || 1}</div></div><div class="leaderboard-score">${(player.balance || 0).toLocaleString()} 🪙</div>`;
+                        item.innerHTML = `
+                            <div class="leaderboard-rank ${rc}">#${rank}</div>
+                            <div class="leaderboard-avatar">🐹</div>
+                            <div class="leaderboard-info"><div class="leaderboard-name">${escapeHtml(p.name)}</div><div class="leaderboard-balance">⚡ ${p.clickPower || 1}</div></div>
+                            <div class="leaderboard-score">${formatNumber(p.balance || 0)} ✨</div>
+                        `;
                         list.appendChild(item);
                     });
-                } else { list.innerHTML = '<div style="text-align: center; padding: 40px;">✨ No players yet. Be the first! ✨</div>'; }
+                } else {
+                    list.innerHTML = '<div style="text-align:center;padding:40px;opacity:0.4;">✨ No players yet</div>';
+                }
             } catch(e) { console.error('Leaderboard error:', e); }
         }
 
+        function escapeHtml(text) { return String(text).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+
         function updateUI() {
-            const balanceDisp = Math.floor(balance).toLocaleString();
-            document.getElementById('balance').textContent = balanceDisp;
-            document.getElementById('balanceUpgrade').textContent = balanceDisp;
-            document.getElementById('clickPower').textContent = clickPower;
-            document.getElementById('passiveIncome').textContent = passiveIncome;
-            document.getElementById('critChance').textContent = critChance + '%';
-            document.getElementById('critDamage').textContent = 'x' + critDamage.toFixed(1);
-            document.getElementById('clickMulti').textContent = clickMultiplier.toFixed(1) + 'x';
-            document.getElementById('bonusClick').textContent = bonusPerClick;
-            const upgradesList = document.getElementById('upgradesList');
-            if (upgradesList) {
-                upgradesList.innerHTML = '';
-                for (let key in upgrades) {
-                    const u = upgrades[key];
-                    const cost = getUpgradeCost(u);
-                    const card = document.createElement('div');
-                    card.className = 'upgrade-card';
-                    if (balance < cost) card.classList.add('disabled');
-                    card.innerHTML = `<div class="upgrade-emoji">${u.emoji}</div><div class="upgrade-name">${u.name}</div><div class="upgrade-level">Lv.${u.level}</div><div class="upgrade-cost">${cost} 🪙</div>`;
-                    card.onclick = () => buyUpgrade(key);
-                    upgradesList.appendChild(card);
-                }
-            }
+            const b = formatNumber(balance);
+            document.getElementById('balance').textContent = b;
+            document.getElementById('balanceUpgrade').textContent = b;
+            document.getElementById('balanceBuilding').textContent = b;
+            document.getElementById('balanceTalent').textContent = b;
+            document.getElementById('clickPower').textContent = formatNumber(clickPower);
+            document.getElementById('passiveIncome').textContent = formatNumber(passiveIncome);
+            document.getElementById('critChance').textContent = formatNumber(critChance) + '%';
+            document.getElementById('critDamage').textContent = 'x' + formatNumber(critDamage);
+            document.getElementById('clickMulti').textContent = formatNumber(clickMultiplier) + 'x';
+            document.getElementById('bonusClick').textContent = formatNumber(bonusPerClick);
+
+            renderUpgrades('upgradesList', upgrades, 'upgrade');
+            renderUpgrades('buildingsList', buildings, 'building');
+            renderUpgrades('talentsList', talents, 'talent');
+
             if (saveTimeout) clearTimeout(saveTimeout);
-            saveTimeout = setTimeout(() => saveToServer(), 1000);
+            saveTimeout = setTimeout(() => saveToServer(), 1500);
         }
 
-        function buyUpgrade(key) {
-            if (isLoading) return;
-            const u = upgrades[key];
-            const cost = getUpgradeCost(u);
-            if (balance >= cost) {
-                balance -= cost;
-                u.level++;
-                updateStatsFromUpgrades();
-                updateUI();
-                tg.showPopup({ title: 'UPGRADE!', message: `${u.emoji} ${u.name} LV.${u.level}\n${u.desc}`, buttons: [{type: 'ok'}] });
-            } else { tg.showPopup({ title: 'NOT ENOUGH', message: `Need ${cost} coins`, buttons: [{type: 'ok'}] }); }
-        }
-
-        function click() {
+        // ===== КЛИК =====
+        function clickHandler(e) {
             if (isLoading) return;
             let damage = clickPower * clickMultiplier + bonusPerClick;
             const isCrit = Math.random() * 100 < critChance;
             if (isCrit) damage = Math.floor(damage * critDamage);
             balance += damage;
             updateUI();
-            const coin = document.getElementById('coin');
-            coin.style.transform = 'scale(0.92)';
-            setTimeout(() => coin.style.transform = '', 100);
-            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-            if (isCrit) {
-                const critText = document.createElement('div');
-                critText.textContent = '⚡ CRIT!';
-                critText.style.position = 'fixed'; critText.style.top = '35%'; critText.style.left = '50%'; critText.style.transform = 'translate(-50%, -50%)';
-                critText.style.color = '#ff6600'; critText.style.fontSize = '2rem'; critText.style.fontWeight = 'bold'; critText.style.zIndex = '999';
-                document.body.appendChild(critText);
-                setTimeout(() => critText.remove(), 400);
+
+            const rect = document.getElementById('crystalBtn').getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+
+            // Вспышка
+            const burst = document.createElement('div');
+            burst.className = 'click-burst';
+            burst.style.left = (cx - 50) + 'px';
+            burst.style.top = (cy - 50) + 'px';
+            burst.style.width = '100px';
+            burst.style.height = '100px';
+            document.body.appendChild(burst);
+            setTimeout(() => burst.remove(), 700);
+
+            // Ударная волна
+            const shock = document.createElement('div');
+            shock.className = 'click-shockwave';
+            shock.style.left = (cx - 70) + 'px';
+            shock.style.top = (cy - 70) + 'px';
+            shock.style.width = '140px';
+            shock.style.height = '140px';
+            document.body.appendChild(shock);
+            setTimeout(() => shock.remove(), 600);
+
+            // Искорки
+            const sparkleChars = ['✦', '✧', '✦', '✧', '✦', '✧'];
+            const colors = ['#ffd700', '#fff4a3', '#f39c12', '#ff6b00', '#ffaa00'];
+            const count = isCrit ? 12 : 8;
+            for (let i = 0; i < count; i++) {
+                const sp = document.createElement('div');
+                sp.className = 'sparkle' + (isCrit ? ' crit' : '');
+                sp.textContent = sparkleChars[i % sparkleChars.length];
+                const angle = Math.random() * Math.PI * 2;
+                const dist = 80 + Math.random() * 150;
+                sp.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+                sp.style.setProperty('--dy', Math.sin(angle) * dist - 50 + 'px');
+                sp.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+                sp.style.left = (cx - 10) + 'px';
+                sp.style.top = (cy - 10) + 'px';
+                sp.style.color = colors[Math.floor(Math.random() * colors.length)];
+                sp.style.fontSize = (1 + Math.random() * 1.2) + 'rem';
+                document.body.appendChild(sp);
+                setTimeout(() => sp.remove(), 900);
             }
+
+            // Звёздная пыль
+            for (let i = 0; i < 12; i++) {
+                const dust = document.createElement('div');
+                dust.className = 'star-dust';
+                const angle = Math.random() * Math.PI * 2;
+                const dist = 40 + Math.random() * 100;
+                dust.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+                dust.style.setProperty('--dy', Math.sin(angle) * dist - 30 + 'px');
+                dust.style.left = (cx + (Math.random() - 0.5) * 20) + 'px';
+                dust.style.top = (cy + (Math.random() - 0.5) * 20) + 'px';
+                dust.style.width = (2 + Math.random() * 4) + 'px';
+                dust.style.height = dust.style.width;
+                dust.style.background = ['#ffd700', '#fff4a3', '#f39c12'][Math.floor(Math.random() * 3)];
+                dust.style.boxShadow = `0 0 ${4 + Math.random() * 8}px ${dust.style.background}`;
+                document.body.appendChild(dust);
+                setTimeout(() => dust.remove(), 600);
+            }
+
+            const crystal = document.getElementById('crystalBtn');
+            crystal.style.transform = 'scale(0.85) rotate(-8deg)';
+            setTimeout(() => {
+                crystal.style.transform = 'scale(1) rotate(0deg)';
+            }, 150);
+
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
         }
 
         function resetGame() {
-            tg.showPopup({ title: 'RESET GAME', message: 'Are you sure? All progress will be lost forever!', buttons: [{type: 'cancel', text: 'CANCEL'}, {type: 'destructive', text: 'RESET'}] }, async (buttonId) => {
-                if (buttonId === 'destructive') {
+            tg.showPopup({ title: 'RESET', message: 'All progress will be lost!', buttons: [{type: 'cancel', text: 'CANCEL'}, {type: 'destructive', text: 'RESET'}] }, async (id) => {
+                if (id === 'destructive') {
                     balance = 0;
-                    for (let key in upgrades) upgrades[key].level = 0;
+                    for (let k in upgrades) upgrades[k].level = 0;
+                    for (let k in buildings) buildings[k].level = 0;
+                    for (let k in talents) talents[k].level = 0;
                     updateStatsFromUpgrades();
                     updateUI();
                     await saveToServer();
-                    tg.showPopup({title: 'RESET', message: 'Game started over!', buttons: [{type: 'ok'}]});
                 }
             });
         }
 
-        setInterval(() => { if (passiveIncome > 0 && !isLoading) { balance += passiveIncome; updateUI(); } }, 1000);
+        setInterval(() => {
+            if (passiveIncome > 0 && !isLoading) {
+                balance += passiveIncome;
+                updateUI();
+            }
+        }, 1000);
 
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.onclick = () => {
@@ -533,11 +1048,13 @@
                 btn.classList.add('active');
                 document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
                 if (btn.dataset.tab === 'leaderboard') loadLeaderboard();
+                if (['upgrades', 'buildings', 'talents'].includes(btn.dataset.tab)) updateUI();
             };
         });
 
-        document.getElementById('coin').addEventListener('click', click);
+        document.getElementById('crystalBtn').addEventListener('click', clickHandler);
         document.getElementById('resetBtn').addEventListener('click', resetGame);
+
         loadFromServer();
         tg.ready();
     </script>

@@ -2,8 +2,7 @@ import telebot
 
 BOT_TOKEN = "8984957145:AAE9N0LZjAAALs_ObsOdQAdRpAq4aCXvkyI"
 
-# ЗАМЕНИТЕ НА IP ВАШЕГО СЕРВЕРА
-GAME_URL = "http://161.104.34.138:5001"
+GAME_URL = "https://meloton.ru"
 
 bot = telebot.TeleBot(BOT_TOKEN)
 
@@ -12,10 +11,10 @@ def start_command(message):
     keyboard = telebot.types.InlineKeyboardMarkup()
     btn = telebot.types.InlineKeyboardButton("🎮 ИГРАТЬ", web_app=telebot.types.WebAppInfo(url=GAME_URL))
     keyboard.add(btn)
-    
+
     bot.send_message(
         message.chat.id,
-        "🐹 *MELOTONIS CLICKER*\n\nНажми на кнопку, чтобы начать!",
+        "🐹 *MELOTONIS CLICKER*\n\nНажми на кнопку, чтобы начать игру!",
         parse_mode="Markdown",
         reply_markup=keyboard
     )
